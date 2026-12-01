@@ -73,6 +73,13 @@ def validate(recipe):
     if len(step_lines) != EXPECTED_STEPS:
         _fail("recipe must have exactly %d steps, got %d"
               % (EXPECTED_STEPS, len(step_lines)))
+    # The count alone would let a duplicated or out-of-order step through
+    # (two "3." lines and no "4.", say), so require 1-5 each exactly once,
+    # in order.
+    step_numbers = [int(line.split(".", 1)[0]) for line in step_lines]
+    if step_numbers != list(range(1, EXPECTED_STEPS + 1)):
+        _fail("recipe steps must be numbered 1-%d in order, got %s"
+              % (EXPECTED_STEPS, step_numbers))
     tips_part = recipe.split("TIPS:", 1)[1]
     if tips_part.count("(") < EXPECTED_TIPS:
         _fail("recipe must have %d tips" % EXPECTED_TIPS)
